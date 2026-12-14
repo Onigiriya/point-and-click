@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포인트 앤 클릭 — 조준 훈련</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='none' stroke='%23ff7a18' stroke-width='8'/><circle cx='50' cy='50' r='12' fill='%23ff7a18'/></svg>" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="login-screen">
+    <form id="login-form" class="login-card">
+      <h1>포인트 <b>앤 클릭</b></h1>
+      <p id="login-description">아이디와 비밀번호로 로그인하세요.</p>
+      <label class="field">
+        <span>아이디</span>
+        <input id="login-id" type="text" name="id" autocomplete="username" required />
+      </label>
+      <label class="field">
+        <span>비밀번호</span>
+        <input id="login-password" type="password" name="password" autocomplete="current-password" required />
+      </label>
+      <p id="login-error" class="login-error"></p>
+      <button class="btn primary big" type="submit">로그인</button>
+      <p class="login-mode-switch"><button id="login-mode-toggle" class="btn-link" type="button">계정이 없으신가요? 회원가입</button></p>
+      <p id="login-accounts" class="login-accounts">기본 계정: test / admin · admin / admin</p>
+    </form>
+  </div>
+  <div id="app">
+
+    <!-- ============ MENU ============ -->
+    <div id="screen-menu" class="screen">
+      <aside class="sidebar">
+        <div class="logo">
+          <svg viewBox="0 0 100 100" width="34" height="34">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="12" fill="var(--accent)"/>
+            <line x1="50" y1="2" x2="50" y2="24" stroke="var(--accent)" stroke-width="8"/>
+            <line x1="50" y1="76" x2="50" y2="98" stroke="var(--accent)" stroke-width="8"/>
+            <line x1="2" y1="50" x2="24" y2="50" stroke="var(--accent)" stroke-width="8"/>
+            <line x1="76" y1="50" x2="98" y2="50" stroke="var(--accent)" stroke-width="8"/>
+          </svg>
+          <span>포인트 <b>앤 클릭</b></span>
+        </div>
+        <nav>
+          <button class="nav-btn active" data-panel="train">▸ 훈련</button>
+          <button class="nav-btn" data-panel="stats">▸ 통계</button>
+          <button class="nav-btn" data-panel="board">▸ 게시판</button>
+          <button class="nav-btn" data-panel="settings">▸ 설정</button>
+        </nav>
+        <div class="sidebar-footer">
+          <div id="account-bar"></div>
+          <div id="profile-summary"></div>
+          <button id="btn-logout" class="btn small" type="button">로그아웃</button>
+          <div class="hint">점수는 서버에 저장됩니다.</div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <!-- 훈련 -->
+        <section id="panel-train" class="panel active">
+          <header class="panel-header">
+            <h1>훈련</h1>
+            <div class="filter-tabs" id="category-tabs">
+              <button class="tab active" data-cat="All">전체</button>
+              <button class="tab" data-cat="Clicking">클릭</button>
+              <button class="tab" data-cat="Tracking">트래킹</button>
+              <button class="tab" data-cat="Flicking">플릭</button>
+              <button class="tab" data-cat="Reaction">반응</button>
+              <button class="tab" data-cat="Custom">사용자 지정</button>
+            </div>
+          </header>
+          <div id="benchmark-row"></div>
+          <div id="playlist-row"></div>
+          <div id="scenario-grid" class="card-grid"></div>
+        </section>
+
+        <!-- 통계 -->
+        <section id="panel-stats" class="panel">
+          <header class="panel-header"><h1>통계</h1></header>
+          <div id="stats-summary" class="stat-cards"></div>
+          <div class="stats-detail">
+            <div class="stats-chart-box">
+              <div class="row-between">
+                <h2>점수 기록</h2>
+                <select id="stats-scenario-select"></select>
+              </div>
+              <canvas id="stats-chart" height="220"></canvas>
+              <div id="stats-scenario-info" class="scenario-info-row"></div>
+            </div>
+            <div class="recent-runs-box">
+              <h2>최근 훈련 기록</h2>
+              <div id="recent-runs" class="runs-table"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 게시판 -->
+        <section id="panel-board" class="panel">
+          <header class="panel-header"><h1>게시판</h1></header>
+          <div class="board-layout">
+            <div>
+              <h2>공지 및 콘텐츠</h2>
+              <div id="content-list"></div>
+              <form id="content-form" class="content-form hidden">
+                <h3>게시글 작성</h3>
+                <label class="field"><span>제목</span><input id="content-title" type="text" maxlength="80" required /></label>
+                <label class="field"><span>내용</span><textarea id="content-body" maxlength="2000" required></textarea></label>
+                <p id="content-note" class="login-error"></p>
+                <button class="btn primary" type="submit">등록</button>
+              </form>
+            </div>
+            <div>
+              <h2>서버 순위표</h2>
+              <div id="leaderboard"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-settings" class="panel">
+          <header class="panel-header"><h1>설정</h1></header>
+          <div class="settings-grid">
+
+            <div class="settings-group" style="grid-column: 1 / -1;">
+              <h2>테마</h2>
+              <div id="theme-grid" class="theme-grid"></div>
+              <p id="theme-desc" class="theme-desc"></p>
+            </div>
+
+            <div class="settings-group">
+              <h2>마우스 감도</h2>
+              <label class="field">
+                <span>감도 <small>(CS/Apex 기준, 카운트당 0.022°)</small></span>
+                <span class="field-inline">
+                  <input type="range" id="set-sens-slider" min="0.1" max="5" step="0.05" />
+                  <input type="number" id="set-sens" min="0.01" max="20" step="0.01" />
+                </span>
+              </label>
+              <label class="field">
+                <span>마우스 DPI <small>(360° 회전 거리 표시용)</small></span>
+                <input type="number" id="set-dpi" min="100" max="26000" step="50" />
+              </label>
+              <div class="derived" id="cm360-display">—</div>
+              <div class="btn-row"><button id="btn-calibrate" class="btn">🎯 마우스 자동 보정</button></div>
+              <div class="subgroup">
+                <h3>게임 감도 가져오기</h3>
+                <span class="field-inline">
+                  <select id="conv-game">
+                    <option value="0.022">CS2 / CS:GO</option>
+                    <option value="0.022">에이펙스 레전드</option>
+                    <option value="0.07">발로란트</option>
+                    <option value="0.0066">오버워치 2</option>
+                    <option value="0.005558">포트나이트</option>
+                    <option value="0.02291">퀘이크 / 디아볼리컬</option>
+                  </select>
+                  <input type="number" id="conv-value" placeholder="게임 내 감도" step="0.001" min="0" />
+                  <button id="conv-apply" class="btn small">적용</button>
+                </span>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h2>화면</h2>
+              <label class="field">
+                <span>시야각 <small>(가로, 16:9 기준)</small></span>
+                <span class="field-inline">
+                  <input type="range" id="set-fov-slider" min="60" max="140" step="1" />
+                  <input type="number" id="set-fov" min="60" max="140" step="1" />
+                </span>
+              </label>
+              <label class="field">
+                <span>훈련 시간 설정</span>
+                <select id="set-duration">
+                  <option value="0">시나리오 기본값</option>
+                  <option value="30">30초</option>
+                  <option value="60">60초</option>
+                  <option value="120">120초</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>표적 색상</span>
+                <input type="color" id="set-target-color" />
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <h2>조준선</h2>
+              <label class="field"><span>모양</span>
+                <select id="ch-style">
+                  <option value="cross">십자</option>
+                  <option value="crossdot">십자 + 점</option>
+                  <option value="dot">점</option>
+                  <option value="circle">원</option>
+                </select>
+              </label>
+              <label class="field"><span>색상</span><input type="color" id="ch-color" /></label>
+              <label class="field"><span>크기</span><input type="range" id="ch-size" min="2" max="30" step="1" /></label>
+              <label class="field"><span>두께</span><input type="range" id="ch-thickness" min="1" max="8" step="1" /></label>
+              <label class="field"><span>간격</span><input type="range" id="ch-gap" min="0" max="16" step="1" /></label>
+              <label class="field checkbox"><input type="checkbox" id="ch-outline" /><span>외곽선</span></label>
+              <div class="crosshair-preview" id="crosshair-preview"></div>
+            </div>
+
+            <div class="settings-group">
+              <h2>소리</h2>
+              <label class="field"><span>음량</span><input type="range" id="set-volume" min="0" max="1" step="0.05" /></label>
+              <label class="field checkbox"><input type="checkbox" id="set-hitsound" /><span>명중 효과음</span></label>
+            </div>
+
+            <div class="settings-group">
+              <h2>데이터</h2>
+              <div class="btn-row">
+                <button id="btn-export" class="btn">데이터 내보내기</button>
+                <button id="btn-import" class="btn">데이터 가져오기</button>
+                <input type="file" id="import-file" accept=".json" hidden />
+              </div>
+              <div class="btn-row">
+                <button id="btn-reset-settings" class="btn danger-outline">설정 초기화</button>
+                <button id="btn-reset-progress" class="btn danger-outline">훈련 기록 삭제</button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ============ GAME ============ -->
+    <div id="screen-game" class="screen hidden">
+      <canvas id="game-canvas"></canvas>
+      <div id="hud">
+        <div id="crosshair"></div>
+        <div class="hud-top">
+          <div class="hud-cell"><label>점수</label><span id="hud-score">0</span></div>
+          <div class="hud-cell hud-timer"><span id="hud-timer">60.0</span></div>
+          <div class="hud-cell"><label id="hud-acc-label">명중률</label><span id="hud-acc">100%</span></div>
+        </div>
+        <div class="hud-scenario" id="hud-scenario-name"></div>
+        <div class="hud-bottom">ESC 일시정지 &nbsp;•&nbsp; R 다시 시작</div>
+        <div id="guide-hint" class="hidden"></div>
+        <div id="countdown" class="hidden"></div>
+        <div id="pause-overlay" class="overlay hidden">
+          <h1>일시정지</h1>
+          <button id="btn-resume" class="btn primary big">계속하기</button>
+          <button id="btn-restart" class="btn big">다시 시작</button>
+          <button id="btn-tweak" class="btn big">⚙ 시나리오 설정</button>
+          <button id="btn-quit" class="btn big">메뉴로 나가기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ RESULTS ============ -->
+    <div id="screen-results" class="screen hidden">
+      <div class="results-card">
+        <div class="results-head">
+          <h2 id="res-scenario"></h2>
+          <div id="res-playlist-progress"></div>
+        </div>
+        <div class="results-score-row">
+          <div class="results-score">
+            <label>점수</label>
+            <span id="res-score">0</span>
+            <span id="res-delta"></span>
+          </div>
+          <div class="results-rank" id="res-rank"></div>
+        </div>
+        <div id="res-rank-progress"></div>
+        <div class="results-stats" id="res-stats"></div>
+        <div class="results-chart-box">
+          <h3>최근 훈련 기록</h3>
+          <canvas id="res-chart" height="140"></canvas>
+        </div>
+        <div class="btn-row center">
+          <button id="res-retry" class="btn primary big">다시 훈련 (R)</button>
+          <button id="res-next" class="btn primary big hidden">다음 훈련 ▸</button>
+          <button id="res-menu" class="btn big">메뉴 (Esc)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CUSTOM SCENARIO EDITOR ============ -->
+    <div id="editor-modal" class="modal hidden">
+      <div class="modal-card">
+        <h2 id="editor-title">시나리오 편집</h2>
+        <label class="field"><span>이름</span><input type="text" id="ed-name" maxlength="32" placeholder="내 시나리오" /></label>
+        <label class="field"><span>방식</span>
+          <select id="ed-mode">
+            <option value="click">클릭 — 고정 표적</option>
+            <option value="moving">클릭 — 방향을 바꾸는 표적</option>
+            <option value="bounce">클릭 — 튀어 오르는 표적</option>
+            <option value="flick">플릭 — 단일 표적, 속도 점수</option>
+            <option value="dodge">플릭 — 회피 표적</option>
+            <option value="track">트래킹 — 좌우 이동 표적</option>
+          </select>
+        </label>
+        <div class="field-2col">
+          <label class="field"><span>동시 표적 수</span><input type="number" id="ed-count" min="1" max="10" value="3" /></label>
+          <label class="field"><span>표적 크기</span><input type="number" id="ed-size" min="0.05" max="3" step="0.05" value="0.9" /></label>
+          <label class="field"><span>훈련 시간 (초)</span><input type="number" id="ed-duration" min="10" max="300" value="60" /></label>
+          <label class="field"><span>거리</span><input type="number" id="ed-distance" min="5" max="60" value="20" /></label>
+          <label class="field"><span>훈련 영역 너비</span><input type="number" id="ed-width" min="2" max="40" value="14" /></label>
+          <label class="field"><span>훈련 영역 높이</span><input type="number" id="ed-height" min="1" max="20" value="6" /></label>
+          <label class="field"><span>이동 속도</span><input type="number" id="ed-speed" min="0" max="30" step="0.5" value="6" /></label>
+          <label class="field"><span>명중 횟수</span><input type="number" id="ed-hits" min="1" max="10" value="1" /></label>
+        </div>
+        <div class="btn-row center">
+          <button id="ed-save" class="btn primary">시나리오 저장</button>
+          <button id="ed-cancel" class="btn">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ BENCHMARK REPORT ============ -->
+    <div id="bench-report" class="modal hidden">
+      <div class="modal-card bench-card">
+        <h2>📊 종합 평가 보고서</h2>
+        <div class="bench-overall">
+          <div>
+            <div class="rank-label">종합 등급</div>
+            <div class="rank-name" id="bench-rank"></div>
+            <div id="bench-delta"></div>
+          </div>
+          <div class="bench-score"><span id="bench-value"></span><small>&nbsp;/ 8</small></div>
+        </div>
+        <div id="bench-cats"></div>
+        <details class="bench-details">
+          <summary>시나리오별 결과</summary>
+          <div id="bench-scenarios"></div>
+        </details>
+        <div class="bench-history">
+          <h3>종합 평가 기록</h3>
+          <canvas id="bench-chart" height="110"></canvas>
+        </div>
+        <div class="btn-row center">
+          <button id="bench-focus" class="btn primary big"></button>
+          <button id="bench-done" class="btn big">완료</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ FIRST-RUN WELCOME ============ -->
+    <div id="welcome-modal" class="modal hidden">
+      <div class="welcome-card">
+        <svg viewBox="0 0 100 100" width="56" height="56">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent)" stroke-width="8"/>
+          <circle cx="50" cy="50" r="12" fill="var(--accent)"/>
+          <line x1="50" y1="2" x2="50" y2="24" stroke="var(--accent)" stroke-width="8"/>
+          <line x1="50" y1="76" x2="50" y2="98" stroke="var(--accent)" stroke-width="8"/>
+          <line x1="2" y1="50" x2="24" y2="50" stroke="var(--accent)" stroke-width="8"/>
+          <line x1="76" y1="50" x2="98" y2="50" stroke="var(--accent)" stroke-width="8"/>
+        </svg>
+        <h1>포인트 <b>앤 클릭</b></h1>
+        <p>브라우저에서 조준 실력을 키워 보세요.<br/>이 계정의 점수는 서버에 저장됩니다.</p>
+        <button id="welcome-start" class="btn primary big welcome-cta">▶ &nbsp;훈련 시작</button>
+        <button id="welcome-skip" class="btn-link">먼저 둘러보기</button>
+      </div>
+    </div>
+
+    <div id="welcome-done" class="modal hidden">
+      <div class="welcome-card">
+        <div class="wd-emoji">🎯</div>
+        <h2>멋진 사격이에요!</h2>
+        <p id="wd-stats"></p>
+        <div class="wd-actions">
+          <button id="wd-warmup" class="btn primary big">⚡ 매일 준비 훈련 시작</button>
+          <button id="wd-browse" class="btn big">모든 시나리오 둘러보기</button>
+          <button id="wd-calibrate" class="btn big">🖱️ 마우스 감도 조정 (30초)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PER-SCENARIO TWEAK POPOVER ============ -->
+    <div id="tweak-panel" class="tweak-panel hidden">
+      <div class="tweak-head">
+        <span id="tweak-title"></span>
+        <button id="tweak-close" title="닫기">✕</button>
+      </div>
+      <div id="tweak-fields"></div>
+      <div class="tweak-foot">
+        <button id="tweak-reset" class="btn small">기본값으로 초기화</button>
+        <span id="tweak-note"></span>
+      </div>
+    </div>
+
+    <!-- ============ MOUSE CALIBRATION WIZARD ============ -->
+    <div id="cal-modal" class="modal hidden">
+      <div class="modal-card cal-card">
+        <h2>🎯 마우스 설정</h2>
+
+        <div id="cal-choose">
+          <p class="cal-intro">30초 안에 감도를 설정해 보세요. 편한 방법을 선택하세요.</p>
+          <div class="cal-options">
+            <button class="cal-opt" id="cal-opt-auto">
+              <b>플릭 3회로 자동 보정 <span class="cal-rec">추천</span></b>
+              <span>마우스를 자연스럽게 움직이면 이동량을 측정해 감도를 설정합니다. 숫자를 입력할 필요가 없습니다.</span>
+            </button>
+            <button class="cal-opt" id="cal-opt-import">
+              <b>플레이 중인 게임에서 가져오기</b>
+              <span>CS2, 발로란트, 오버워치 2, 포트나이트, 퀘이크의 감도를 적용합니다.</span>
+            </button>
+            <button class="cal-opt" id="cal-opt-skip">
+              <b>나중에 설정</b>
+              <span>기본값을 사용합니다. 설정 메뉴에서 언제든 보정할 수 있습니다.</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="cal-import" class="hidden">
+          <label class="field"><span>게임</span>
+            <select id="cal-game">
+              <option value="0.022">CS2 / CS:GO</option>
+              <option value="0.022">에이펙스 레전드</option>
+              <option value="0.07">발로란트</option>
+              <option value="0.0066">오버워치 2</option>
+              <option value="0.005558">포트나이트</option>
+              <option value="0.02291">퀘이크 / 디아볼리컬</option>
+            </select>
+          </label>
+          <label class="field"><span>게임 내 감도</span><input type="number" id="cal-game-sens" step="0.001" min="0" placeholder="예: 1.2" /></label>
+          <label class="field"><span>마우스 DPI <small>(선택 사항 — 360° 회전 거리 표시용)</small></span><input type="number" id="cal-import-dpi" placeholder="800" min="50" /></label>
+          <div class="btn-row center">
+            <button id="cal-import-apply" class="btn primary">적용</button>
+            <button class="btn cal-back">뒤로</button>
+          </div>
+        </div>
+
+        <div id="cal-auto" class="hidden">
+          <div id="cal-capture">
+            <div id="cal-capture-msg"><b>여기를 클릭</b>해 마우스를 고정한 다음,<br/>바로 뒤의 적을 향해 돌듯이 크게 <b>플릭</b>하세요.</div>
+          </div>
+          <div class="cal-progress">
+            <span class="cal-dot" data-dot="0"></span>
+            <span class="cal-dot" data-dot="1"></span>
+            <span class="cal-dot" data-dot="2"></span>
+          </div>
+          <div id="cal-feedback" class="cal-feedback">플릭 1회차를 기다리는 중…</div>
+          <div class="btn-row center"><button class="btn cal-back">뒤로</button></div>
+        </div>
+
+        <div id="cal-result" class="hidden">
+          <div class="cal-result-big">감도 <b id="cal-result-sens"></b></div>
+          <p id="cal-result-info" class="cal-intro"></p>
+          <label class="field"><span>마우스 DPI <small>(선택 사항 — 360° 회전 거리 표시용)</small></span><input type="number" id="cal-dpi" placeholder="800" min="50" /></label>
+          <div class="derived" id="cal-result-cm"></div>
+          <div id="cal-warnings"></div>
+          <div class="btn-row center">
+            <button id="cal-accept" class="btn primary big">좋아요 — 훈련 시작</button>
+            <button id="cal-redo" class="btn">다시 측정</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
