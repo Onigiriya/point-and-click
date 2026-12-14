@@ -156,4 +156,4 @@
 
 - GitHub에는 프로젝트 전체를 올린다 (원본 원격으로 push하지 않는다).
 - Render: `render.yaml` Web Service, Build `npm install && npm run build`, Start `npm start`, Node 20.
-- 배포 주소: `https://______.onrender.com` (배포 후 기입)
+- 배포 주소: `https://pointeuaenkeulrig.onrender.com` (배포 후 기입)
