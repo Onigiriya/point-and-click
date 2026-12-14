@@ -23,7 +23,7 @@ npm run build
 npm start
 ```
 
-브라우저에서 http://localhost:3000 을 여세요.
+브라우저에서 https://pointeuaenkeulrig.onrender.com 을 여세요.
 
 ## Render 배포
 
