@@ -1,0 +1,93 @@
+{
+  "users": [
+    {
+      "id": "test",
+      "password": "admin",
+      "role": "user",
+      "displayName": "테스트 사용자"
+    },
+    {
+      "id": "admin",
+      "password": "admin",
+      "role": "admin",
+      "displayName": "관리자"
+    }
+  ],
+  "contents": [
+    {
+      "id": "c1",
+      "title": "포인트 앤 클릭 이용 안내",
+      "body": "브라우저에서 조준 훈련을 하는 웹 콘텐츠입니다. 로그인 후 훈련 메뉴에서 시나리오를 고르고, 마우스를 클릭해 화면을 고정한 뒤 표적을 맞히세요. 점수는 서버에 저장됩니다.",
+      "author": "admin",
+      "createdAt": "2026-12-01T09:00:00.000Z"
+    },
+    {
+      "id": "c2",
+      "title": "추천 루틴: Daily Warmup",
+      "body": "처음에는 훈련 메뉴의 매일 준비 훈련을 권장합니다. 클릭, 트래킹, 플릭, 반응을 한 번에 연습할 수 있습니다. 감도는 설정 메뉴의 마우스 자동 보정으로 맞출 수 있습니다.",
+      "author": "admin",
+      "createdAt": "2026-12-02T09:00:00.000Z"
+    },
+    {
+      "id": "c3",
+      "title": "기본 계정",
+      "body": "기본 계정은 일반 사용자 test / admin, 관리자 admin / admin입니다. 관리자만 게시판에 글을 추가하거나 삭제할 수 있습니다.",
+      "author": "admin",
+      "createdAt": "2026-12-03T09:00:00.000Z"
+    }
+  ],
+  "scores": [
+    {
+      "id": "s1",
+      "userId": "test",
+      "scenarioId": "gridshot",
+      "scenarioName": "그리드샷",
+      "score": 42800,
+      "accuracy": 0.74,
+      "hits": 86,
+      "misses": 30,
+      "kills": 86,
+      "duration": 60,
+      "date": "2026-12-10T03:12:00.000Z"
+    },
+    {
+      "id": "s2",
+      "userId": "test",
+      "scenarioId": "flickshot",
+      "scenarioName": "플릭샷",
+      "score": 6120,
+      "accuracy": 0.61,
+      "hits": 40,
+      "misses": 26,
+      "kills": 40,
+      "duration": 60,
+      "date": "2026-12-11T03:20:00.000Z"
+    },
+    {
+      "id": "s3",
+      "userId": "admin",
+      "scenarioId": "strafetrack",
+      "scenarioName": "좌우 이동 추적",
+      "score": 35100,
+      "accuracy": 0.48,
+      "hits": 210,
+      "misses": 228,
+      "kills": 12,
+      "duration": 60,
+      "date": "2026-12-12T08:05:00.000Z"
+    },
+    {
+      "id": "s4",
+      "userId": "admin",
+      "scenarioId": "reflexshot",
+      "scenarioName": "반사 신경 사격",
+      "score": 18400,
+      "accuracy": 0.81,
+      "hits": 52,
+      "misses": 12,
+      "kills": 52,
+      "duration": 60,
+      "date": "2026-12-13T08:40:00.000Z"
+    }
+  ]
+}
