@@ -5,7 +5,6 @@ FPS 게임을 잘하려면 조준 연습이 필요하다. 그런데 연습용 �
 
 브라우저에서 하는 FPS 조준 훈련 웹 콘텐츠입니다. 화면은 HTML/CSS/JavaScript이고, 서버는 Node.js와 Express입니다. 클라우드 배포 대상은 [Render](https://render.com)입니다.
 
-3D 훈련 화면은 포인트 앤 클릭을 했습니다. 로그인, 게시판, 점수 저장, Express 서버, Render 설정은 이 저장소에서 추가한 부분입니다.
 
 ## 기본 계정
 
